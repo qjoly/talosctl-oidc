@@ -89,7 +89,9 @@ jobs:
   # -------------------------------------------------------------------
   server-image:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    # Fork PRs cannot push to ghcr.io/<owner>/* (403), so only build images
+    # for branches inside this repository.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: build
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -127,7 +129,7 @@ jobs:
   # -------------------------------------------------------------------
   helm-chart:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: build
     steps:
       - name: Checkout
