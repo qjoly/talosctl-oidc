@@ -163,7 +163,7 @@ func runServe(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return fmt.Errorf("initializing audit logger: %w", err)
 	}
-	defer auditLogger.Close()
+	defer func() { _ = auditLogger.Close() }()
 
 	if rc.AuditLog != "" && rc.AuditLog != "-" {
 		log.Printf("Audit log: %s", rc.AuditLog)
@@ -181,7 +181,7 @@ func runServe(cmd *cobra.Command, args []string) error {
 		if err != nil {
 			return fmt.Errorf("initializing certificate log: %w", err)
 		}
-		defer certLog.Close()
+		defer func() { _ = certLog.Close() }()
 		log.Printf("Certificate issuance log: %s", rc.CertLog)
 	} else {
 		log.Printf("Certificate issuance log: disabled (set cert_log / TALOSCTL_OIDC_CERT_LOG to enable)")

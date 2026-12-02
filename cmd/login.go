@@ -85,9 +85,10 @@ func init() {
 	loginCmd.Flags().StringVar(&loginFlags.browserCommand, "browser-command", "", "Command used to open the authorization URL, instead of the platform default (e.g. google-chrome)")
 	loginCmd.Flags().BoolVar(&loginFlags.deviceCode, "device-code", false, "Use the OAuth device authorization grant (RFC 8628) instead of the browser callback; needs no local listener")
 
-	loginCmd.MarkFlagRequired("provider")
-	loginCmd.MarkFlagRequired("client-id")
-	loginCmd.MarkFlagRequired("server")
+	// Only fails on a programming error (unknown flag); ignore deliberately.
+	_ = loginCmd.MarkFlagRequired("provider")
+	_ = loginCmd.MarkFlagRequired("client-id")
+	_ = loginCmd.MarkFlagRequired("server")
 
 	rootCmd.AddCommand(loginCmd)
 }
@@ -433,7 +434,7 @@ func exchangeTokenForCert(ctx context.Context, client *http.Client, serverURL, i
 	if err != nil {
 		return nil, fmt.Errorf("contacting cert exchange server: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 
 	body, err := io.ReadAll(resp.Body)
 	if err != nil {

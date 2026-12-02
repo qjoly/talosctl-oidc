@@ -282,7 +282,7 @@ func (s *Server) handleAdminDashboard(w http.ResponseWriter, r *http.Request) {
 	}
 
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
-	tmpl.Execute(w, data)
+	_ = tmpl.Execute(w, data) // best-effort write to the ResponseWriter
 }
 
 // handleAdminLogin processes the login form submission
@@ -318,7 +318,7 @@ func (s *Server) handleAdminLogin(w http.ResponseWriter, r *http.Request) {
 		tmpl, _ := template.New("admin").Parse(adminHTMLTemplate)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusTooManyRequests)
-		tmpl.Execute(w, data)
+		_ = tmpl.Execute(w, data)
 		return
 	}
 
@@ -345,7 +345,7 @@ func (s *Server) handleAdminLogin(w http.ResponseWriter, r *http.Request) {
 		tmpl, _ := template.New("admin").Parse(adminHTMLTemplate)
 		w.Header().Set("Content-Type", "text/html; charset=utf-8")
 		w.WriteHeader(http.StatusUnauthorized)
-		tmpl.Execute(w, data)
+		_ = tmpl.Execute(w, data)
 		return
 	}
 

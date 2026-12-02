@@ -191,7 +191,8 @@ func Load(configPath string) (*ResolvedConfig, error) {
 	// Rate limiting: env var > file.
 	rc.RateLimitRequests = fileCfg.RateLimitRequests
 	if envRateLimit := os.Getenv("TALOSCTL_OIDC_RATE_LIMIT_REQUESTS"); envRateLimit != "" {
-		fmt.Sscanf(envRateLimit, "%d", &rc.RateLimitRequests)
+		// Best effort: a malformed value keeps the file-configured default.
+		_, _ = fmt.Sscanf(envRateLimit, "%d", &rc.RateLimitRequests)
 	}
 
 	rc.RateLimitWindow = fileCfg.RateLimitWindow

@@ -42,6 +42,26 @@ jobs:
         run: go test ./pkg/oidc/ -run='Fuzz'
 
   # -------------------------------------------------------------------
+  # Lint (errcheck, govet, ineffassign, staticcheck, unused + formatting).
+  # gosec/govulncheck live in the `security` job below.
+  # -------------------------------------------------------------------
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: golangci-lint
+        uses: golangci/golangci-lint-action@v8
+        with:
+          version: v2.15.0
+
+  # -------------------------------------------------------------------
   # Static analysis and dependency vulnerability scanning.
   # Runs in parallel with `build`; a finding fails the pull request.
   # -------------------------------------------------------------------
@@ -92,7 +112,7 @@ jobs:
     # Fork PRs cannot push to ghcr.io/<owner>/* (403), so only build images
     # for branches inside this repository.
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: build
+    needs: [build, lint]
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
     steps:
@@ -130,7 +150,7 @@ jobs:
   helm-chart:
     runs-on: ubuntu-latest
     if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-    needs: build
+    needs: [build, lint]
     steps:
       - name: Checkout
         uses: actions/checkout@v7
