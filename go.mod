@@ -3,6 +3,7 @@ module github.com/qjoly/talosctl-oidc
 go 1.26.11
 
 require (
+	github.com/golang-jwt/jwt/v5 v5.4.0
 	github.com/siderolabs/talos/pkg/machinery v1.13.5
 	github.com/spf13/cobra v1.10.2
 	github.com/zalando/go-keyring v0.2.8

@@ -6,7 +6,6 @@ import (
 	"crypto/ecdsa"
 	"crypto/ed25519"
 	"crypto/elliptic"
-	"crypto/hmac"
 	"crypto/rsa"
 	"crypto/sha256"
 	"crypto/sha512"
@@ -138,15 +137,17 @@ func ValidateIDToken(rawToken string, jwks *JWKS, expectedIssuer, expectedAudien
 
 	switch header.Alg {
 	case "HS256", "HS384", "HS512":
-		// HMAC-based: use client secret as the key.
+		// HMAC-based: validate with the vetted golang-jwt/jwt library
+		// instead of hand-rolled crypto (SEC-7, issue #20).
 		if clientSecret == "" {
 			return nil, fmt.Errorf("token uses %s but no client secret configured on the server", header.Alg)
 		}
-		if err := verifyHMAC(header.Alg, clientSecret, []byte(signingInput), signature); err != nil {
-			return nil, fmt.Errorf("JWT signature verification failed: %w", err)
-		}
+		return ValidateHMACToken(rawToken, clientSecret, expectedIssuer, expectedAudience)
 	default:
 		// Asymmetric: find key in JWKS.
+		if jwks == nil {
+			return nil, fmt.Errorf("no JWKS available to verify asymmetric algorithm %q", header.Alg)
+		}
 		key, err := findKey(jwks, header.Kid, header.Alg)
 		if err != nil {
 			return nil, err
@@ -167,14 +168,10 @@ func ValidateIDToken(rawToken string, jwks *JWKS, expectedIssuer, expectedAudien
 		return nil, fmt.Errorf("parsing JWT claims: %w", err)
 	}
 
-	// Validate issuer.
-	// Normalize both sides by trimming trailing slashes: some providers (e.g. Authentik)
-	// include a trailing slash in the token's iss claim even when the configured issuer URL
-	// does not have one (or vice-versa). The OIDC spec treats these as equivalent.
+	// Validate issuer. normalizeIssuer trims a trailing slash so that
+	// providers that include or omit it are treated as equivalent.
 	iss, _ := claims["iss"].(string)
-	normalizedIss := strings.TrimSuffix(iss, "/")
-	normalizedExpected := strings.TrimSuffix(expectedIssuer, "/")
-	if subtle.ConstantTimeCompare([]byte(normalizedIss), []byte(normalizedExpected)) != 1 {
+	if subtle.ConstantTimeCompare([]byte(normalizeIssuer(iss)), []byte(normalizeIssuer(expectedIssuer))) != 1 {
 		return nil, fmt.Errorf("issuer mismatch: got %q, expected %q", iss, expectedIssuer)
 	}
 
@@ -390,31 +387,6 @@ func verifyEdDSA(key *JWK, signingInput, signature []byte) error {
 
 	if !ed25519.Verify(pubKey, signingInput, signature) {
 		return fmt.Errorf("Ed25519 signature verification failed")
-	}
-
-	return nil
-}
-
-// verifyHMAC verifies an HMAC-SHA signature (HS256, HS384, HS512).
-func verifyHMAC(alg, secret string, signingInput, signature []byte) error {
-	var h func() hash.Hash
-	switch alg {
-	case "HS256":
-		h = sha256.New
-	case "HS384":
-		h = sha512.New384
-	case "HS512":
-		h = sha512.New
-	default:
-		return fmt.Errorf("unsupported HMAC algorithm: %s", alg)
-	}
-
-	mac := hmac.New(h, []byte(secret))
-	mac.Write(signingInput)
-	expectedMAC := mac.Sum(nil)
-
-	if !hmac.Equal(signature, expectedMAC) {
-		return fmt.Errorf("HMAC signature mismatch")
 	}
 
 	return nil
