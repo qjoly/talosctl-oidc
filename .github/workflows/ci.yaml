@@ -69,27 +69,29 @@ jobs:
       # Anything else must be justified inline with a `#nosec Gxxx -- reason`.
       - name: gosec (SAST)
         run: |
-          go run github.com/securego/gosec/v2/cmd/gosec@v2.29.0 \
+          go run github.com/securego/gosec/v2/cmd/gosec@v2.30.0 \
             -exclude=G104,G204,G304,G703,G706 \
             -quiet \
             ./...
 
       - name: staticcheck
-        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.1 ./...
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
 
       # This also scans the standard library of the toolchain pinned by the `go`
       # directive in go.mod, which setup-go installs verbatim. A Go patch release
       # fixing a stdlib CVE therefore turns this job red with no code change —
       # the fix is to bump the `go` directive, which Renovate does automatically.
       - name: govulncheck (known vulnerabilities)
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
   # -------------------------------------------------------------------
   # Build and push the Kubernetes server image with pr-<number> tag
   # -------------------------------------------------------------------
   server-image:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    # Fork PRs cannot push to ghcr.io/<owner>/* (403), so only build images
+    # for branches inside this repository.
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: build
     outputs:
       tag: ${{ steps.tag.outputs.tag }}
@@ -127,7 +129,7 @@ jobs:
   # -------------------------------------------------------------------
   helm-chart:
     runs-on: ubuntu-latest
-    if: github.event_name == 'pull_request'
+    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
     needs: build
     steps:
       - name: Checkout

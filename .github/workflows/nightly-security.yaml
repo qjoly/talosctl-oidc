@@ -32,7 +32,7 @@ jobs:
           go-version-file: go.mod
 
       - name: govulncheck
-        run: go run golang.org/x/vuln/cmd/govulncheck@v1.8.0 ./...
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.10.0 ./...
 
   fuzz:
     runs-on: ubuntu-latest
