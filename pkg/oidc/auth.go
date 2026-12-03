@@ -22,7 +22,7 @@ var talosLogo []byte
 
 func handleLogo(w http.ResponseWriter, r *http.Request) {
 	w.Header().Set("Content-Type", "image/png")
-	w.Write(talosLogo)
+	_, _ = w.Write(talosLogo)
 }
 
 func debug(format string, v ...interface{}) {
@@ -115,7 +115,7 @@ func NewCallbackServer(cfg AuthConfig) (*CallbackServer, error) {
 
 func (cs *CallbackServer) closeListeners() {
 	for _, l := range cs.listeners {
-		l.Close()
+		_ = l.Close()
 	}
 }
 
@@ -182,7 +182,7 @@ func (cs *CallbackServer) handleCallback(w http.ResponseWriter, r *http.Request)
 	cs.resultCh <- AuthResult{Code: code, State: state}
 
 	w.Header().Set("Content-Type", "text/html")
-	fmt.Fprint(w, `<!DOCTYPE html>
+	_, _ = fmt.Fprint(w, `<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">

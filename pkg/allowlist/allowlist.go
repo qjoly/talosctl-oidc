@@ -185,7 +185,7 @@ func (a *Allowlist) Middleware(next http.HandlerFunc) http.HandlerFunc {
 		if !a.Allowed(ip) {
 			w.Header().Set("Content-Type", "application/json")
 			w.WriteHeader(http.StatusForbidden)
-			w.Write([]byte(`{"error": "IP not allowed"}`))
+			_, _ = w.Write([]byte(`{"error": "IP not allowed"}`))
 			return
 		}
 

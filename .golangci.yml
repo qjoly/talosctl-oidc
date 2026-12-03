@@ -1,0 +1,18 @@
+version: "2"
+
+# Standard set: errcheck, govet, ineffassign, staticcheck, unused.
+# gosec and govulncheck run separately in the `security` CI job.
+linters:
+  default: standard
+  exclusions:
+    rules:
+      # Tests routinely ignore Close/Write/Remove errors; errcheck on
+      # _test.go files is noise, not signal.
+      - path: _test\.go
+        linters:
+          - errcheck
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

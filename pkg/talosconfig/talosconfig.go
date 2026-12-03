@@ -82,7 +82,7 @@ func Save(path string, config *Config) error {
 
 	// Rename the temporary file to the final path.
 	if err := os.Rename(tmpPath, path); err != nil {
-		os.Remove(tmpPath) // clean up on failure
+		_ = os.Remove(tmpPath) // clean up on failure
 		return fmt.Errorf("replacing talosconfig: %w", err)
 	}
 

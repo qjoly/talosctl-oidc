@@ -35,7 +35,7 @@ func postForm(ctx context.Context, endpoint string, data url.Values) (int, []byt
 	if err != nil {
 		return 0, nil, err
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	resp.Body = http.MaxBytesReader(nil, resp.Body, 1<<20) // 1 MB limit
 
 	body, err := io.ReadAll(resp.Body)
@@ -71,7 +71,7 @@ func Discover(ctx context.Context, issuerURL string) (*ProviderConfig, error) {
 	if err != nil {
 		return nil, fmt.Errorf("fetching OIDC discovery document: %w", err)
 	}
-	defer resp.Body.Close()
+	defer func() { _ = resp.Body.Close() }()
 	resp.Body = http.MaxBytesReader(nil, resp.Body, 1<<20) // 1 MB limit
 
 	if resp.StatusCode != http.StatusOK {

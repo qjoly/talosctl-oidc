@@ -172,7 +172,7 @@ func (l *Limiter) Middleware(next http.HandlerFunc) http.HandlerFunc {
 			w.Header().Set("Content-Type", "application/json")
 			w.Header().Set("Retry-After", fmt.Sprintf("%d", int(l.window.Seconds())))
 			w.WriteHeader(http.StatusTooManyRequests)
-			w.Write([]byte(`{"error": "rate limit exceeded"}`))
+			_, _ = w.Write([]byte(`{"error": "rate limit exceeded"}`))
 			return
 		}
 
