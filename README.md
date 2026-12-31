@@ -1342,21 +1342,19 @@ Release binaries are built with `-trimpath` so local build paths do not leak int
 
 #### Verifying a release
 
-Releases are signed with [cosign](https://docs.sigstore.dev) using keyless signing — the identity is the GitHub Actions workflow itself, so there is no public key to distribute. Each release ships `checksums.txt`, an SPDX SBOM, and a `.sig`/`.pem` pair for both.
+Releases are signed with [cosign](https://docs.sigstore.dev) using keyless signing — the identity is the GitHub Actions workflow itself, so there is no public key to distribute. Each release ships `checksums.txt`, an SPDX SBOM, and a `.sigstore.json` signature bundle for both.
 
 ```bash
-VERSION=v0.1.0
+VERSION=v0.2.0
 REPO=qjoly/talosctl-oidc
 
-# Download the checksums and their signature
+# Download the checksums and their signature bundle
 curl -fsSLO "https://github.com/${REPO}/releases/download/${VERSION}/checksums.txt"
-curl -fsSLO "https://github.com/${REPO}/releases/download/${VERSION}/checksums.txt.sig"
-curl -fsSLO "https://github.com/${REPO}/releases/download/${VERSION}/checksums.txt.pem"
+curl -fsSLO "https://github.com/${REPO}/releases/download/${VERSION}/checksums.txt.sigstore.json"
 
 # Verify the signature came from this repository's release workflow
 cosign verify-blob checksums.txt \
-  --signature checksums.txt.sig \
-  --certificate checksums.txt.pem \
+  --bundle checksums.txt.sigstore.json \
   --certificate-identity-regexp "^https://github.com/${REPO}/.github/workflows/release.yaml@refs/tags/" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 
@@ -1367,7 +1365,7 @@ sha256sum --ignore-missing -c checksums.txt
 The container image is signed by digest:
 
 ```bash
-cosign verify ghcr.io/qjoly/talosctl-oidc-server:v0.1.0 \
+cosign verify ghcr.io/qjoly/talosctl-oidc-server:0.2.0 \
   --certificate-identity-regexp "^https://github.com/qjoly/talosctl-oidc/.github/workflows/release.yaml@refs/tags/" \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```

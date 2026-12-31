@@ -84,7 +84,7 @@ jobs:
           output-file: dist/sbom.spdx.json
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4
+        uses: sigstore/cosign-installer@v4.1.4
 
       # Keyless signing: the identity is this workflow's GitHub OIDC token, so
       # there is no private key to hold or rotate. Signing checksums.txt covers
@@ -94,8 +94,7 @@ jobs:
         run: |
           for file in checksums.txt sbom.spdx.json; do
             cosign sign-blob --yes \
-              --output-signature "${file}.sig" \
-              --output-certificate "${file}.pem" \
+              --bundle "${file}.sigstore.json" \
               "${file}"
           done
 
@@ -152,7 +151,7 @@ jobs:
           provenance: mode=max
 
       - name: Install cosign
-        uses: sigstore/cosign-installer@v4
+        uses: sigstore/cosign-installer@v4.1.4
 
       # Sign by digest rather than by tag: a tag can be moved to point at a
       # different image, a digest cannot.
